@@ -1,8 +1,20 @@
 # Evidence-constrained fashion recommendation
 
+[![ci](https://github.com/alifarzadjamali/evidence-based-fashion-recommender/actions/workflows/ci.yml/badge.svg)](https://github.com/alifarzadjamali/evidence-based-fashion-recommender/actions/workflows/ci.yml)
+
 This pipeline recommends fashion items from image and product-text embeddings, reranks them with source-linked fashion rules, and generates explanations from the retained rule evidence. It then extracts atomic claims, verifies their support and computes paired explanation and recommendation metrics.
 
 The target categories are tops, bottoms, shoes, outerwear and bags. The canonical input, `data/kb/fashion_rules.csv`, contains 200 rules with source references and applicability fields. These are experimental styling rules with finite coverage. CLIP fusion uses 0.40 image and 0.60 text weights; reranking uses 0.75 CLIP and 0.25 rule evidence, retaining up to five applicable rules. The settings and validation grids are in `configs/experiment.yaml`.
+
+Research code for an MPhil at the University of Salford (thesis submitted November 2026).
+
+## What it shows
+
+- **Multimodal retrieval:** CLIP image and text embeddings fused with documented weights, plus a sensitivity grid on the validation split.
+- **Rules with sources:** 200 styling rules, each with a reference and conditions, used for reranking and kept as an evidence trace.
+- **Grounded generation:** paired explanations with and without the rule trace, for the same selected items.
+- **Checked claims:** separate language models extract atomic claims and judge each one against the evidence.
+- **Reproducibility:** pinned data and model revisions, frozen manifests, configuration hashes and paired statistics.
 
 ## Repository contents
 
@@ -86,6 +98,17 @@ uv run python scripts/rebuild_kb_audits.py --output-dir .runtime/kb-checks
 ```
 
 The pipeline preserves rule IDs, evidence traces, configuration hashes and model metadata. Images contribute to recommendation embeddings; explanation evidence is drawn from the allowed product text and rule packets. Verification labels are automated source-support judgements and need separate validation for human-facing claims.
+
+## Limitations
+
+- The rule base is small and curated. Rules outside its coverage are not applied.
+- Claim support is judged by language models and still needs human validation, so it measures agreement with the evidence, not whether the advice is good.
+- Compatibility comes from Polyvore outfits, which reflect the taste of one online community.
+- Results depend on local model builds and hardware. Run outputs are not committed, so this README reports no scores.
+
+## Licence
+
+The code is under the [MIT License](LICENSE). Datasets, models and the sources cited by the rules keep their own terms.
 
 ## Container execution
 
